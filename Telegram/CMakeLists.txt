@@ -1856,6 +1856,8 @@ PRIVATE
     platform/linux/translate_provider_linux.h
     platform/linux/tray_linux.cpp
     platform/linux/tray_linux.h
+    platform/linux/vibrancy_linux.cpp
+    platform/linux/vibrancy_linux.h
     platform/linux/webauthn_linux.cpp
     platform/mac/file_utilities_mac.mm
     platform/mac/file_utilities_mac.h
@@ -1884,6 +1886,8 @@ PRIVATE
     platform/mac/translate_provider_mac.mm
     platform/mac/tray_mac.h
     platform/mac/tray_mac.mm
+    platform/mac/vibrancy_mac.mm
+    platform/mac/vibrancy_mac.h
     platform/mac/webauthn_mac.mm
     platform/mac/window_title_mac.mm
     platform/mac/touchbar/items/mac_formatter_item.h
@@ -1920,6 +1924,8 @@ PRIVATE
     platform/win/translate_provider_win.h
     platform/win/tray_win.cpp
     platform/win/tray_win.h
+    platform/win/vibrancy_win.cpp
+    platform/win/vibrancy_win.h
     platform/win/webauthn_win.cpp
     platform/win/windows_app_user_model_id.cpp
     platform/win/windows_app_user_model_id.h
@@ -1943,6 +1949,7 @@ PRIVATE
     platform/platform_specific.h
     platform/platform_translate_provider.h
     platform/platform_tray.h
+    platform/platform_vibrancy.h
     platform/platform_webauthn.h
     platform/platform_window_title.h
     profile/profile_block_widget.cpp
