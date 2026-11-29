@@ -41,6 +41,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ayu/ayu_settings.h"
 #include "ayu/ayu_state.h"
 #include "data/data_story.h"
+#include "platform/platform_vibrancy.h"
 
 
 namespace Window {
@@ -117,6 +118,28 @@ Controller::Controller(CreateArgs &&args)
 , _widget(this)
 , _adaptive(std::make_unique<Adaptive>()) {
 	_widget.init();
+
+	if (Platform::IsVibrancySupported()) {
+		const auto &settings = AyuSettings::getInstance();
+		const auto applied = std::make_shared<bool>(false);
+		rpl::combine(
+			settings.vibrancyEnabledValue(),
+			settings.vibrancyMaterialValue(),
+			settings.vibrancyOpacityValue()
+		) | rpl::filter([=](bool enabled, ::VibrancyMaterial, int) {
+			return enabled || *applied; // keep the native frame untouched until used
+		}) | rpl::on_next([=](
+				bool enabled,
+				::VibrancyMaterial material,
+				int opacity) {
+			*applied = true;
+			Platform::ApplyVibrancy(
+				widget(),
+				enabled,
+				static_cast<Platform::VibrancyMaterial>(material),
+				opacity);
+		}, _lifetime);
+	}
 }
 
 Controller::~Controller() {
