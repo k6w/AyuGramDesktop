@@ -678,6 +678,38 @@ void BuildOther(SectionBuilder &builder, AyuSectionBuilder &ayu) {
 	});
 }
 
+void BuildVibrancy(SectionBuilder &builder, AyuSectionBuilder &ayu) {
+	builder.addSubsectionTitle(rpl::single(u"Window Vibrancy"_q));
+
+	ayu.addSettingToggle({
+		.id = u"ayu/vibrancyEnabled"_q,
+		.title = rpl::single(u"Enable vibrancy"_q),
+		.getter = &AyuSettings::vibrancyEnabled,
+		.setter = &AyuSettings::setVibrancyEnabled,
+	});
+
+#ifdef Q_OS_WIN
+	const auto materials = std::vector<VibrancyMaterial>{
+		VibrancyMaterial::Mica,
+		VibrancyMaterial::Acrylic,
+		VibrancyMaterial::MicaAlt,
+	};
+	const auto current = AyuSettings::getInstance().vibrancyMaterial();
+	ayu.addChooseButton({
+		.id = u"ayu/vibrancyMaterial"_q,
+		.title = rpl::single(u"Material"_q),
+		.boxTitle = rpl::single(u"Material"_q),
+		.initialSelection = int(std::distance(
+			materials.begin(),
+			std::find(materials.begin(), materials.end(), current))) % int(materials.size()),
+		.options = {u"Mica"_q, u"Acrylic"_q, u"Mica Alt"_q},
+		.setter = [=](int index) {
+			AyuSettings::getInstance().setVibrancyMaterial(materials[index]);
+		},
+	});
+#endif // Q_OS_WIN
+}
+
 const auto kMeta = BuildHelper({
 	.id = AyuGhost::Id(),
 	.parentId = AyuMain::Id(),
@@ -694,6 +726,11 @@ const auto kMeta = BuildHelper({
 
 	ayu.addSectionDivider();
 	BuildOther(builder, ayu);
+
+#if defined Q_OS_WIN || defined Q_OS_MAC
+	ayu.addSectionDivider();
+	BuildVibrancy(builder, ayu);
+#endif // Q_OS_WIN || Q_OS_MAC
 	builder.addSkip();
 });
 
