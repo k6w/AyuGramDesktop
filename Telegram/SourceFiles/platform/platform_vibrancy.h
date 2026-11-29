@@ -1,0 +1,32 @@
+/*
+This file is part of Telegram Desktop,
+the official desktop application for the Telegram messaging service.
+
+For license and copyright information please follow this link:
+https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+*/
+#pragma once
+
+class QWidget;
+
+namespace Platform {
+
+enum class VibrancyMaterial {
+	None = 0,
+	Mica = 1,
+	Acrylic = 2,
+	MicaAlt = 3,
+	Sidebar = 10,
+	Popover = 11,
+	HUDWindow = 12,
+};
+
+[[nodiscard]] bool IsVibrancySupported();
+void ApplyVibrancy(
+	not_null<QWidget*> window,
+	bool enabled,
+	VibrancyMaterial material,
+	int opacity);
+void RemoveVibrancy(not_null<QWidget*> window);
+
+} // namespace Platform
