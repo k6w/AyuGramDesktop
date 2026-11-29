@@ -51,6 +51,16 @@ enum class SendWithoutSoundOption {
 	Always = 2,
 };
 
+enum class VibrancyMaterial {
+	None = 0,
+	Mica = 1,
+	Acrylic = 2,
+	MicaAlt = 3,
+	Sidebar = 10,
+	Popover = 11,
+	HUDWindow = 12,
+};
+
 NLOHMANN_JSON_SERIALIZE_ENUM(PeerIdDisplay, {
 	{PeerIdDisplay::Hidden, 0},
 	{PeerIdDisplay::TelegramApi, 1},
@@ -80,6 +90,16 @@ NLOHMANN_JSON_SERIALIZE_ENUM(SendWithoutSoundOption, {
 	{SendWithoutSoundOption::Never, 0},
 	{SendWithoutSoundOption::InGhostMode, 1},
 	{SendWithoutSoundOption::Always, 2},
+})
+
+NLOHMANN_JSON_SERIALIZE_ENUM(VibrancyMaterial, {
+	{VibrancyMaterial::None, 0},
+	{VibrancyMaterial::Mica, 1},
+	{VibrancyMaterial::Acrylic, 2},
+	{VibrancyMaterial::MicaAlt, 3},
+	{VibrancyMaterial::Sidebar, 10},
+	{VibrancyMaterial::Popover, 11},
+	{VibrancyMaterial::HUDWindow, 12},
 })
 
 class GhostModeAccountSettings {
@@ -353,6 +373,9 @@ public:
 	[[nodiscard]] int avatarCorners() const { return _avatarCorners.current(); }
 	[[nodiscard]] bool singleCornerRadius() const { return _singleCornerRadius.current(); }
 	[[nodiscard]] bool streamerMode() const { return _streamerMode.current(); }
+	[[nodiscard]] bool vibrancyEnabled() const { return _vibrancyEnabled.current(); }
+	[[nodiscard]] VibrancyMaterial vibrancyMaterial() const { return _vibrancyMaterial.current(); }
+	[[nodiscard]] int vibrancyOpacity() const { return _vibrancyOpacity.current(); }
 
 	void setSaveDeletedMessages(bool val);
 	void setSaveMessagesHistory(bool val);
@@ -440,6 +463,9 @@ public:
 	void setAvatarCorners(int val);
 	void setSingleCornerRadius(bool val);
 	void setStreamerMode(bool val);
+	void setVibrancyEnabled(bool val);
+	void setVibrancyMaterial(VibrancyMaterial val);
+	void setVibrancyOpacity(int val);
 
 	[[nodiscard]] rpl::producer<bool> useGlobalGhostModeValue() const { return _useGlobalGhostMode.value(); }
 	[[nodiscard]] rpl::producer<bool> useGlobalGhostModeChanges() const { return _useGlobalGhostMode.changes(); }
@@ -615,6 +641,12 @@ public:
 	[[nodiscard]] rpl::producer<bool> singleCornerRadiusChanges() const { return _singleCornerRadius.changes(); }
 	[[nodiscard]] rpl::producer<bool> streamerModeValue() const { return _streamerMode.value(); }
 	[[nodiscard]] rpl::producer<bool> streamerModeChanges() const { return _streamerMode.changes(); }
+	[[nodiscard]] rpl::producer<bool> vibrancyEnabledValue() const { return _vibrancyEnabled.value(); }
+	[[nodiscard]] rpl::producer<bool> vibrancyEnabledChanges() const { return _vibrancyEnabled.changes(); }
+	[[nodiscard]] rpl::producer<VibrancyMaterial> vibrancyMaterialValue() const { return _vibrancyMaterial.value(); }
+	[[nodiscard]] rpl::producer<VibrancyMaterial> vibrancyMaterialChanges() const { return _vibrancyMaterial.changes(); }
+	[[nodiscard]] rpl::producer<int> vibrancyOpacityValue() const { return _vibrancyOpacity.value(); }
+	[[nodiscard]] rpl::producer<int> vibrancyOpacityChanges() const { return _vibrancyOpacity.changes(); }
 
 	friend void to_json(nlohmann::json &j, const AyuSettings &s);
 	friend void from_json(const nlohmann::json &j, AyuSettings &s);
@@ -711,6 +743,9 @@ private:
 	rpl::variable<int> _avatarCorners = 23;
 	rpl::variable<bool> _singleCornerRadius = false;
 	rpl::variable<bool> _streamerMode = false;
+	rpl::variable<bool> _vibrancyEnabled = false;
+	rpl::variable<VibrancyMaterial> _vibrancyMaterial = VibrancyMaterial::Mica;
+	rpl::variable<int> _vibrancyOpacity = 80;
 
 	rpl::variable<bool> _useGlobalGhostMode = true;
 	std::map<uint64, std::unique_ptr<GhostModeAccountSettings>> _ghostAccounts;

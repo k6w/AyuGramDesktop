@@ -1069,6 +1069,25 @@ void AyuSettings::setStreamerMode(bool val) {
 	save();
 }
 
+void AyuSettings::setVibrancyEnabled(bool val) {
+	if (_vibrancyEnabled.current() == val) return;
+	_vibrancyEnabled = val;
+	save();
+}
+
+void AyuSettings::setVibrancyMaterial(VibrancyMaterial val) {
+	if (_vibrancyMaterial.current() == val) return;
+	_vibrancyMaterial = val;
+	save();
+}
+
+void AyuSettings::setVibrancyOpacity(int val) {
+	val = std::clamp(val, 0, 100);
+	if (_vibrancyOpacity.current() == val) return;
+	_vibrancyOpacity = val;
+	save();
+}
+
 void to_json(nlohmann::json &j, const AyuSettings &s) {
 	auto ghostAccounts = nlohmann::json::object();
 	for (const auto &[key, value] : s._ghostAccounts) {
@@ -1165,6 +1184,9 @@ void to_json(nlohmann::json &j, const AyuSettings &s) {
 		{"avatarCorners", s._avatarCorners.current()},
 		{"singleCornerRadius", s._singleCornerRadius.current()},
 		{"streamerMode", s._streamerMode.current()},
+		{"vibrancyEnabled", s._vibrancyEnabled.current()},
+		{"vibrancyMaterial", s._vibrancyMaterial.current()},
+		{"vibrancyOpacity", s._vibrancyOpacity.current()},
 		{"messageShotSettings", s._messageShotSettings}
 	};
 }
@@ -1269,6 +1291,9 @@ void from_json(const nlohmann::json &j, AyuSettings &s) {
 	s._avatarCorners = j.value("avatarCorners", defaults._avatarCorners.current());
 	s._singleCornerRadius = j.value("singleCornerRadius", defaults._singleCornerRadius.current());
 	s._streamerMode = j.value("streamerMode", defaults._streamerMode.current());
+	s._vibrancyEnabled = j.value("vibrancyEnabled", defaults._vibrancyEnabled.current());
+	s._vibrancyMaterial = j.value("vibrancyMaterial", defaults._vibrancyMaterial.current());
+	s._vibrancyOpacity = std::clamp(j.value("vibrancyOpacity", defaults._vibrancyOpacity.current()), 0, 100);
 
 	if (j.contains("messageShotSettings") && j["messageShotSettings"].is_object()) {
 		j["messageShotSettings"].get_to(s._messageShotSettings);
