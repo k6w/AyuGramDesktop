@@ -49,9 +49,9 @@ jobs:
         path: |
           Libraries
           ThirdParty
-        key: windows-x64-libs-v2-${{ hashFiles(format('{0}/Telegram/build/prepare/prepare.py', env.REPO_NAME)) }}
+        key: windows-x64-libs-${{ hashFiles(format('{0}/Telegram/build/prepare/prepare.py', env.REPO_NAME)) }}
         restore-keys: |
-          windows-x64-libs-v2-
+          windows-x64-libs-
 
     - name: Prepare Libraries
       if: steps.cache-libs.outputs.cache-hit != 'true'
