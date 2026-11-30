@@ -14,6 +14,7 @@ env:
 jobs:
   windows:
     runs-on: windows-2022
+    timeout-minutes: 360
 
     defaults:
       run:
@@ -48,9 +49,9 @@ jobs:
         path: |
           Libraries
           ThirdParty
-        key: windows-x64-libs-${{ hashFiles(format('{0}/Telegram/build/prepare/prepare.py', env.REPO_NAME)) }}
+        key: windows-x64-libs-v2-${{ hashFiles(format('{0}/Telegram/build/prepare/prepare.py', env.REPO_NAME)) }}
         restore-keys: |
-          windows-x64-libs-
+          windows-x64-libs-v2-
 
     - name: Prepare Libraries
       if: steps.cache-libs.outputs.cache-hit != 'true'
@@ -61,17 +62,17 @@ jobs:
     - name: Configure
       run: |
         cd %REPO_NAME%\Telegram
-        call configure.bat x64 -D TDESKTOP_API_ID=%API_ID% -D TDESKTOP_API_HASH=%API_HASH%
+        call configure.bat x64 -D TDESKTOP_API_ID=%API_ID% -D TDESKTOP_API_HASH=%API_HASH% -D CMAKE_UNITY_BUILD=OFF
 
-    - name: Build
+    - name: Build (single-threaded to avoid OOM)
       run: |
         cd %REPO_NAME%
-        cmake --build out --config Release --target Telegram -- /m
+        cmake --build out --config Release --target Telegram -- /m:1 /p:UseMultiToolTask=false /p:CLToolExe=cl.exe
 
     - name: Package
       shell: pwsh
       run: |
-        mkdir artifacts
+        New-Item -ItemType Directory -Force -Path artifacts | Out-Null
         Copy-Item "$env:REPO_NAME\out\Release\Telegram.exe" "artifacts\AyuGram.exe"
 
     - name: Upload Artifact
