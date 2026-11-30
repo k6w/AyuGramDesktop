@@ -42,6 +42,12 @@ jobs:
       with:
         arch: x64
 
+    - name: Patch MSYS2 package names
+      shell: pwsh
+      run: |
+        $file = "$env:REPO_NAME/Telegram/build/prepare/prepare.py"
+        (Get-Content $file -Raw) -replace 'mingw-w64-x86_64-diffutils', 'diffutils' | Set-Content $file -NoNewline
+
     - name: Cache Libraries
       id: cache-libs
       uses: actions/cache@v4
