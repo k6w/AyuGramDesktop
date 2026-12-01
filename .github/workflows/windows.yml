@@ -11,11 +11,11 @@ jobs:
   windows:
     name: Windows x64
     runs-on: windows-2022
+    timeout-minutes: 360
 
     env:
       API_ID: ${{ secrets.API_ID }}
       API_HASH: ${{ secrets.API_HASH }}
-      PREPARE_PATH: "Telegram/build/prepare/prepare.py"
 
     defaults:
       run:
@@ -26,12 +26,16 @@ jobs:
         shell: pwsh
         run: |
           $before = (Get-PSDrive C).Free / 1GB
+          # Stop services
           Get-Service docker -ErrorAction SilentlyContinue | Stop-Service -ErrorAction SilentlyContinue
           wsl --shutdown 2> $null
-          Remove-Item "C:\Android\android-sdk", "C:\Program Files\dotnet", "C:\Miniconda", "C:\msys64", "$env:USERPROFILE\.cargo", "$env:USERPROFILE\.rustup", "$env:LOCALAPPDATA\Docker", "C:\ProgramData\DockerDesktop", "C:\Program Files\PostgreSQL", "C:\PostgreSQL", "C:\Program Files\MongoDB", "C:\Program Files\MySQL" -Recurse -Force -ErrorAction SilentlyContinue
-          Remove-Item "C:\ghcup", "C:\cabal", "C:\Program Files\LLVM", "C:\vcpkg", "C:\tools\kotlinc", "C:\tools\php", "C:\tools\Apache24", "C:\tools\nginx-*", "C:\selenium", "C:\SeleniumWebDrivers", "C:\Program Files\R", "C:\Program Files (x86)\R", "C:\rtools*", "C:\Program Files\Google\Chrome*", "C:\Program Files (x86)\Google\Chrome*", "C:\Program Files\Mozilla Firefox*", "C:\ProgramData\Package Cache" -Recurse -Force -ErrorAction SilentlyContinue
-          Get-ChildItem "C:\ProgramData\Microsoft\VisualStudio\Packages" -Exclude _Instances -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
-          Remove-Item C:\hostedtoolcache\windows\Go*, C:\hostedtoolcache\windows\Ruby*, C:\hostedtoolcache\windows\PyPy*, C:\hostedtoolcache\windows\Java_*, C:\hostedtoolcache\windows\NuGet* -Recurse -Force -ErrorAction SilentlyContinue
+          # Remove unused tools (keep msys64 - needed for build!)
+          Remove-Item "C:\Android\android-sdk", "C:\Program Files\dotnet", "C:\Miniconda" -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item "$env:USERPROFILE\.cargo", "$env:USERPROFILE\.rustup" -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item "C:\Program Files\PostgreSQL", "C:\Program Files\MongoDB", "C:\Program Files\MySQL" -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item "C:\ghcup", "C:\cabal", "C:\vcpkg" -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item "C:\Program Files\Google\Chrome*", "C:\Program Files (x86)\Google\Chrome*" -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item "C:\hostedtoolcache\windows\Go*", "C:\hostedtoolcache\windows\Ruby*", "C:\hostedtoolcache\windows\Java_*" -Recurse -Force -ErrorAction SilentlyContinue
           Write-Host ('{0:N1} GB -> {1:N1} GB free' -f $before, ((Get-PSDrive C).Free / 1GB))
 
       - name: Prepare directories
@@ -51,19 +55,17 @@ jobs:
           submodules: recursive
           path: ${{ env.TBUILD }}/${{ env.REPO_NAME }}
 
-      - name: Setup cache key
+      - name: Generate cache key
         shell: bash
         run: |
-          SDK=""
-          echo "SDK=$SDK" >> $GITHUB_ENV
-          echo "$(sha256sum $TBUILD/$REPO_NAME/$PREPARE_PATH | awk '{ print $1 }')" >> CACHE_KEY.txt
-          echo "$SDK" >> CACHE_KEY.txt
-          echo "CACHE_KEY=$(sha256sum CACHE_KEY.txt | awk '{ print $1 }')" >> $GITHUB_ENV
+          PREPARE_HASH=$(sha256sum $TBUILD/$REPO_NAME/Telegram/build/prepare/prepare.py | awk '{ print $1 }' | cut -c1-16)
+          echo "CACHE_KEY=$PREPARE_HASH" >> $GITHUB_ENV
 
-      - name: Patch MSYS2 package names
+      - name: Patch prepare script
         shell: bash
         run: |
-          sed -i 's/mingw-w64-x86_64-diffutils/diffutils/g' $TBUILD/$REPO_NAME/$PREPARE_PATH
+          # Fix MSYS2 package name
+          sed -i 's/mingw-w64-x86_64-diffutils/diffutils/g' $TBUILD/$REPO_NAME/Telegram/build/prepare/prepare.py
 
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
@@ -80,44 +82,45 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ env.TBUILD }}/ThirdParty
-          key: ${{ runner.OS }}-x64-third-party-${{ env.CACHE_KEY }}
-          restore-keys: ${{ runner.OS }}-x64-third-party-
+          key: win-x64-thirdparty-${{ env.CACHE_KEY }}
+          restore-keys: win-x64-thirdparty-
 
       - name: Libraries cache
         id: cache-libs
         uses: actions/cache@v4
         with:
           path: ${{ env.LibrariesPath }}
-          key: ${{ runner.OS }}-x64-libs-${{ env.CACHE_KEY }}
-          restore-keys: ${{ runner.OS }}-x64-libs-
+          key: win-x64-libs-${{ env.CACHE_KEY }}
+          restore-keys: win-x64-libs-
 
       - name: Build Libraries
+        env:
+          CARGO_INCREMENTAL: 0
         run: |
           cd %TBUILD%\%REPO_NAME%\Telegram\build\prepare
           call win.bat skip-release silent
 
       - name: Free up disk space
         shell: bash
+        continue-on-error: true
         run: |
-          find $LibrariesPath '(' '(' ! '(' -name '*.lib' -o -name '*.a' -o -name '*.exe' -o -name '*.h' -o -name '*.hpp' -o -name '*.inc' -o -name '*.cmake' -o -name '*.pc' -o -path '*/include/*' -o -path '*/objects-*' -o -path '*/cache_keys/*' -o -path '*/patches/*' -o -path '*/nv-codec-headers/*' ')' -type f ')' -o -empty ')' -delete 2>/dev/null || true
+          find $LibrariesPath -type f ! \( -name '*.lib' -o -name '*.a' -o -name '*.exe' -o -name '*.h' -o -name '*.hpp' -o -name '*.cmake' -o -path '*/include/*' \) -delete 2>/dev/null || true
 
       - name: Configure
         run: |
           cd %TBUILD%\%REPO_NAME%\Telegram
-          call configure.bat x64 ^
-            -D TDESKTOP_API_ID=%API_ID% ^
-            -D TDESKTOP_API_HASH=%API_HASH% ^
-            -D CMAKE_CONFIGURATION_TYPES=Debug
+          call configure.bat x64 -D TDESKTOP_API_ID=%API_ID% -D TDESKTOP_API_HASH=%API_HASH% -D CMAKE_CONFIGURATION_TYPES=Debug
 
       - name: Build
         run: |
           cd %TBUILD%\%REPO_NAME%
-          cmake --build out --config Debug --parallel
+          cmake --build out --config Debug -- /m:1 /p:CL_MPCount=1
 
       - name: Package
+        shell: pwsh
         run: |
-          mkdir artifact
-          move %TBUILD%\%REPO_NAME%\out\Debug\Telegram.exe artifact\AyuGram.exe
+          New-Item -ItemType Directory -Force -Path artifact | Out-Null
+          Copy-Item "$env:TBUILD\$env:REPO_NAME\out\Debug\Telegram.exe" "artifact\AyuGram.exe"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
