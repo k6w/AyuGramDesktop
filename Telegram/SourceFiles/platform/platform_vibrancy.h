@@ -22,6 +22,7 @@ enum class VibrancyMaterial {
 };
 
 [[nodiscard]] bool IsVibrancySupported();
+[[nodiscard]] bool IsVibrancyActive();
 void ApplyVibrancy(
 	not_null<QWidget*> window,
 	bool enabled,

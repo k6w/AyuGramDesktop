@@ -109,6 +109,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtWidgets/QTextEdit>
 
 // AyuGram includes
+#include "platform/platform_vibrancy.h"
+
+
+
+// AyuGram includes
 #include "ayu/ayu_settings.h"
 #include "ayu/utils/telegram_helpers.h"
 #include "base/platform/base_platform_haptic.h"
@@ -4989,6 +4994,9 @@ void Widget::paintEvent(QPaintEvent *e) {
 	}
 	if (_showAnimation) {
 		_showAnimation->paintContents(p);
+		return;
+	}
+	if (Platform::IsVibrancyActive()) {
 		return;
 	}
 	const auto bg = anim::brush(

@@ -104,10 +104,16 @@ void ExtendFrame(HWND hwnd, int inset) {
 	DwmExtendFrameIntoClientArea(hwnd, &margins);
 }
 
+bool vibrancyActive = false;
+
 } // namespace
 
 bool IsVibrancySupported() {
 	return SystemBuild() >= kAccentPolicyBuild;
+}
+
+bool IsVibrancyActive() {
+	return vibrancyActive;
 }
 
 void ApplyVibrancy(
@@ -137,9 +143,11 @@ void ApplyVibrancy(
 			.gradientColor = TintColor(dark, opacity),
 		});
 	}
+	vibrancyActive = true;
 }
 
 void RemoveVibrancy(not_null<QWidget*> window) {
+	vibrancyActive = false;
 	if (!IsVibrancySupported()) {
 		return;
 	}

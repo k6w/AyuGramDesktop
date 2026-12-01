@@ -91,11 +91,17 @@ void SetBlur(not_null<QWidget*> window, bool enabled) {
 	xcb_flush(connection);
 }
 
+bool vibrancyActive = false;
+
 } // namespace
 
 bool IsVibrancySupported() {
 	static const auto result = IsX11() && IsBlurSupportedByWM();
 	return result;
+}
+
+bool IsVibrancyActive() {
+	return vibrancyActive;
 }
 
 void ApplyVibrancy(
@@ -107,6 +113,7 @@ void ApplyVibrancy(
 		return;
 	}
 	const auto active = enabled && (material != VibrancyMaterial::None);
+	vibrancyActive = active;
 	window->setAttribute(Qt::WA_TranslucentBackground, active);
 	SetBlur(window, active);
 }

@@ -89,6 +89,8 @@ void TrackTheme(not_null<QWidget*> window) {
 	}, tracker->lifetime);
 }
 
+bool vibrancyActive = false;
+
 } // namespace
 
 bool IsVibrancySupported() {
@@ -96,6 +98,10 @@ bool IsVibrancySupported() {
 		return true;
 	}
 	return false;
+}
+
+bool IsVibrancyActive() {
+	return vibrancyActive;
 }
 
 void ApplyVibrancy(
@@ -132,9 +138,11 @@ void ApplyVibrancy(
 	window->setAttribute(Qt::WA_TranslucentBackground);
 	[nativeWindow setOpaque:NO];
 	[nativeWindow setBackgroundColor:[NSColor clearColor]];
+	vibrancyActive = true;
 }
 
 void RemoveVibrancy(not_null<QWidget*> window) {
+	vibrancyActive = false;
 	delete FindTracker(window);
 	NSView *content = ContentView(window);
 	const auto effect = FindEffectView(content);

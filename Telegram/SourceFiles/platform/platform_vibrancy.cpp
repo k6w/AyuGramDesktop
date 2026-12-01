@@ -13,6 +13,10 @@ bool IsVibrancySupported() {
 	return false;
 }
 
+bool IsVibrancyActive() {
+	return false;
+}
+
 void ApplyVibrancy(
 		not_null<QWidget*> window,
 		bool enabled,
