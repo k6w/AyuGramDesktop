@@ -10,7 +10,7 @@ on:
 jobs:
   windows:
     name: Windows x64
-    runs-on: windows-latest
+    runs-on: windows-2022
 
     env:
       API_ID: ${{ secrets.API_ID }}
@@ -69,7 +69,6 @@ jobs:
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
-          vsversion: "2022"
 
       - name: NuGet sources
         run: |
