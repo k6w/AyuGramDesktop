@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #pragma once
 
+#include <QtGui/QColor>
+
 class QWidget;
 
 namespace Platform {
@@ -29,5 +31,14 @@ void ApplyVibrancy(
 	VibrancyMaterial material,
 	int opacity);
 void RemoveVibrancy(not_null<QWidget*> window);
+
+[[nodiscard]] inline QColor VibrancyColor(const QColor &color, int alpha = 0) {
+	if (!IsVibrancyActive()) {
+		return color;
+	}
+	auto result = color;
+	result.setAlpha(alpha);
+	return result;
+}
 
 } // namespace Platform

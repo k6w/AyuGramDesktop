@@ -18,6 +18,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "info/info_controller.h"
 #include "styles/style_layers.h"
 
+// AyuGram includes
+#include "platform/platform_vibrancy.h"
+
+
 namespace Info {
 
 SectionWidget::SectionWidget(
@@ -103,7 +107,7 @@ void SectionWidget::showAnimatedHook(
 
 void SectionWidget::paintEvent(QPaintEvent *e) {
 	Window::SectionWidget::paintEvent(e);
-	if (!animatingShow()) {
+	if (!animatingShow() && !Platform::IsVibrancyActive()) {
 		QPainter(this).fillRect(e->rect(), st::windowBg);
 	}
 }

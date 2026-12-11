@@ -49,6 +49,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 // AyuGram includes
 #include "boxes/about_box.h"
+#include "platform/platform_vibrancy.h"
 
 
 namespace Intro {
@@ -813,7 +814,9 @@ void Widget::paintEvent(QPaintEvent *e) {
 		_showAnimation->paintContents(p);
 		return;
 	}
-	p.fillRect(e->rect(), st::windowBg);
+	if (!Platform::IsVibrancyActive()) {
+		p.fillRect(e->rect(), st::windowBg);
+	}
 }
 
 void Widget::resizeEvent(QResizeEvent *e) {
