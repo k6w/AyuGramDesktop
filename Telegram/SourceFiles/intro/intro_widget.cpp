@@ -814,9 +814,7 @@ void Widget::paintEvent(QPaintEvent *e) {
 		_showAnimation->paintContents(p);
 		return;
 	}
-	if (!Platform::IsVibrancyActive()) {
-		p.fillRect(e->rect(), st::windowBg);
-	}
+	p.fillRect(e->rect(), Platform::VibrancyColor(st::windowBg->c));
 }
 
 void Widget::resizeEvent(QResizeEvent *e) {

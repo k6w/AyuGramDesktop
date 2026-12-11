@@ -144,6 +144,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_ai_compose_tones.h"
 #include "ayu/ayu_settings.h"
 #include "history/history_item_components.h"
+#include "platform/platform_vibrancy.h"
 
 
 namespace HistoryView {
@@ -418,7 +419,7 @@ void FieldHeader::init() {
 	) | rpl::on_next([=] {
 		Painter p(this);
 		p.setInactive(_show->paused(Window::GifPauseReason::Any));
-		p.fillRect(rect(), st::historyComposeAreaBg);
+		p.fillRect(rect(), Platform::VibrancyColor(st::historyComposeAreaBg->c));
 
 		const auto position = st::historyReplyIconPosition;
 		if (_suggestOptions) {

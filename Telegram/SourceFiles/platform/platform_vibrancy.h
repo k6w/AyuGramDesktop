@@ -32,13 +32,22 @@ void ApplyVibrancy(
 	int opacity);
 void RemoveVibrancy(not_null<QWidget*> window);
 
-[[nodiscard]] inline QColor VibrancyColor(const QColor &color, int alpha = 0) {
+[[nodiscard]] inline QColor VibrancyColor(const QColor &color, int alpha = 180) {
 	if (!IsVibrancyActive()) {
 		return color;
 	}
 	auto result = color;
 	result.setAlpha(alpha);
 	return result;
+}
+
+[[nodiscard]] inline QBrush VibrancyBrush(const QBrush &brush, int alpha = 180) {
+	if (!IsVibrancyActive()) {
+		return brush;
+	}
+	auto color = brush.color();
+	color.setAlpha(alpha);
+	return QBrush(color);
 }
 
 } // namespace Platform

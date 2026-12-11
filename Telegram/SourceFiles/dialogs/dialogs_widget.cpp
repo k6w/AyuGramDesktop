@@ -4996,13 +4996,10 @@ void Widget::paintEvent(QPaintEvent *e) {
 		_showAnimation->paintContents(p);
 		return;
 	}
-	if (Platform::IsVibrancyActive()) {
-		return;
-	}
-	const auto bg = anim::brush(
+	const auto bg = Platform::VibrancyBrush(anim::brush(
 		st::dialogsBg,
 		st::dialogsBgOver,
-		_childListShown.current());
+		_childListShown.current()));
 	auto above = QRect(0, 0, width(), _scroll->y());
 	if (above.intersects(r)) {
 		p.fillRect(above.intersected(r), bg);

@@ -2034,13 +2034,10 @@ void InnerWidget::paintPeerSearchResult(
 }
 
 QBrush InnerWidget::currentBg() const {
-	if (Platform::IsVibrancyActive()) {
-		return QBrush(Qt::transparent);
-	}
-	return anim::brush(
+	return Platform::VibrancyBrush(anim::brush(
 		st::dialogsBg,
 		st::dialogsBgOver,
-		_childListShown.current().shown);
+		_childListShown.current().shown));
 }
 
 void InnerWidget::paintSearchTags(

@@ -107,8 +107,8 @@ void SectionWidget::showAnimatedHook(
 
 void SectionWidget::paintEvent(QPaintEvent *e) {
 	Window::SectionWidget::paintEvent(e);
-	if (!animatingShow() && !Platform::IsVibrancyActive()) {
-		QPainter(this).fillRect(e->rect(), st::windowBg);
+	if (!animatingShow()) {
+		QPainter(this).fillRect(e->rect(), Platform::VibrancyColor(st::windowBg->c));
 	}
 }
 

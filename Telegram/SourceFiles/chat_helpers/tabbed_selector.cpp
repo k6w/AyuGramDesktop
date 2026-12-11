@@ -41,6 +41,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "apiwrap.h"
 #include "styles/style_chat_helpers.h"
 
+// AyuGram includes
+#include "platform/platform_vibrancy.h"
+
+
 namespace ChatHelpers {
 
 class TabbedSelector::SlideAnimation : public Ui::RoundShadowAnimation {

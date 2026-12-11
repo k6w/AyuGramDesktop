@@ -397,12 +397,12 @@ void SectionWidget::PaintBackground(
 		QSize fill,
 		QRect clip,
 		bool paused) {
-	if (Platform::IsVibrancyActive()) {
-		return;
-	}
 	const auto &background = theme->background();
 	if (background.colorForFill) {
-		p.fillRect(clip, *background.colorForFill);
+		p.fillRect(clip, Platform::VibrancyColor(*background.colorForFill));
+		return;
+	}
+	if (Platform::IsVibrancyActive()) {
 		return;
 	}
 	const auto &gradient = background.gradientForFill;
