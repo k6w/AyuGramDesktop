@@ -20,6 +20,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "window/window_session_controller.h"
 #include "styles/style_dialogs.h"
 
+// AyuGram includes
+#include "platform/platform_vibrancy.h"
+
+
 namespace Dialogs {
 namespace {
 
@@ -154,7 +158,7 @@ void CommunityChatsList::paintEvent(QPaintEvent *e) {
 	Painter p(this);
 
 	const auto clip = e->rect();
-	p.fillRect(clip, st::dialogsBg);
+	p.fillRect(clip, Platform::VibrancyColor(st::dialogsBg->c));
 	if (_view.empty()) {
 		return;
 	}

@@ -34,6 +34,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_chat.h"
 #include "styles/style_chat_helpers.h"
 
+// AyuGram includes
+#include "platform/platform_vibrancy.h"
+
+
 namespace HistoryView {
 
 BottomControls::BottomControls(
@@ -396,7 +400,7 @@ void BottomControls::setupAboutHiddenAuthor() {
 		auto p = QPainter(_aboutHiddenAuthor.get());
 		auto rect = _aboutHiddenAuthor->rect();
 
-		p.fillRect(rect, st::historyReplyBg);
+		p.fillRect(rect, Platform::VibrancyColor(st::historyReplyBg->c));
 
 		p.setFont(st::normalFont);
 		p.setPen(st::windowSubTextFg);

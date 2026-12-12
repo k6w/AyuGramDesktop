@@ -40,6 +40,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_dialogs.h"
 #include "styles/style_info.h"
 
+// AyuGram includes
+#include "platform/platform_vibrancy.h"
+
+
 namespace HistoryView {
 namespace {
 
@@ -287,7 +291,7 @@ List CreateList(
 	) | rpl::on_next([weak = base::make_weak(list.container.get())](
 			const QRect &r) {
 		auto p = QPainter(weak.get());
-		p.fillRect(r, st::dialogsBg);
+		p.fillRect(r, Platform::VibrancyColor(st::dialogsBg->c));
 	}, list.container->lifetime());
 
 	std::move(
@@ -399,7 +403,7 @@ TopBar::TopBar(
 	paintRequest(
 	) | rpl::on_next([=](const QRect &r) {
 		auto p = QPainter(this);
-		p.fillRect(r, st::dialogsBg);
+		p.fillRect(r, Platform::VibrancyColor(st::dialogsBg->c));
 	}, lifetime());
 
 	_select->setQueryChangedCallback([=](const QString &) {
@@ -545,7 +549,7 @@ void TopBar::refreshTags() {
 
 	parent->paintRequest() | rpl::on_next([=](const QRect &r) {
 		auto p = Painter(parent);
-		p.fillRect(r, st::dialogsBg);
+		p.fillRect(r, Platform::VibrancyColor(st::dialogsBg->c));
 		_searchTags->paint(p, position, crl::now(), false);
 	}, parent->lifetime());
 
@@ -745,7 +749,7 @@ BottomBar::BottomBar(not_null<Ui::RpWidget*> parent, bool fastShowChooseFrom)
 	paintRequest(
 	) | rpl::on_next([=](const QRect &r) {
 		auto p = QPainter(this);
-		p.fillRect(r, st::dialogsBg);
+		p.fillRect(r, Platform::VibrancyColor(st::dialogsBg->c));
 	}, lifetime());
 
 	_current.value(

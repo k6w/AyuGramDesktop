@@ -19,6 +19,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_dialogs.h"
 #include "styles/style_window.h"
 
+// AyuGram includes
+#include "platform/platform_vibrancy.h"
+
+
 namespace Dialogs {
 namespace {
 
@@ -356,8 +360,8 @@ void ChatSearchIn::showMenu() {
 void ChatSearchIn::paintEvent(QPaintEvent *e) {
 	auto p = Painter(this);
 	const auto top = QRect(0, 0, width(), st::searchedBarHeight);
-	p.fillRect(top, st::searchedBarBg);
-	p.fillRect(rect().translated(0, st::searchedBarHeight), st::dialogsBg);
+	p.fillRect(top, Platform::VibrancyColor(st::searchedBarBg->c));
+	p.fillRect(rect().translated(0, st::searchedBarHeight), Platform::VibrancyColor(st::dialogsBg->c));
 
 	p.setFont(st::searchedBarFont);
 	p.setPen(st::searchedBarFg);

@@ -68,6 +68,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 // AyuGram includes
 #include "ayu/features/forward/ayu_forward.h"
+#include "platform/platform_vibrancy.h"
 
 
 namespace {
@@ -1347,7 +1348,7 @@ std::unique_ptr<Ui::RpWidget> TextErrorSendRestriction(
 		st::historySendPremiumRequired);
 	label->setAttribute(Qt::WA_TransparentForMouseEvents);
 	raw->paintRequest() | rpl::on_next([=](QRect clip) {
-		QPainter(raw).fillRect(clip, st::windowBg);
+		QPainter(raw).fillRect(clip, Platform::VibrancyColor(st::windowBg->c));
 	}, raw->lifetime());
 	raw->sizeValue(
 	) | rpl::on_next([=](QSize size) {
@@ -1382,7 +1383,7 @@ std::unique_ptr<Ui::RpWidget> PremiumRequiredSendRestriction(
 		result.get(),
 		tr::lng_restricted_send_non_premium_more(tr::now));
 	raw->paintRequest() | rpl::on_next([=](QRect clip) {
-		QPainter(raw).fillRect(clip, st::windowBg);
+		QPainter(raw).fillRect(clip, Platform::VibrancyColor(st::windowBg->c));
 	}, raw->lifetime());
 	raw->widthValue(
 	) | rpl::on_next([=](int width) {

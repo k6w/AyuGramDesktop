@@ -1504,7 +1504,7 @@ void Widget::updateCommunityAddChatButton() {
 		object_ptr<Ui::RpWidget>(_innerList)));
 	const auto placeholder = _communityAddChatPlaceholder.get();
 	placeholder->paintOn([placeholder](QPainter &p) {
-		p.fillRect(placeholder->rect(), st::dialogsBg);
+		p.fillRect(placeholder->rect(), Platform::VibrancyColor(st::dialogsBg->c));
 	});
 
 	raw->setParent(_scroll);
@@ -2653,7 +2653,7 @@ void Widget::startChatsFilterSlide(
 		= canvas->lifetime().make_state<Ui::SlideAnimation>();
 	animation->setSnapshots(std::move(wasCache), std::move(nowCache));
 	canvas->paintOn([=](QPainter &p) {
-		p.fillRect(canvas->rect(), st::dialogsBg);
+		p.fillRect(canvas->rect(), Platform::VibrancyColor(st::dialogsBg->c));
 		animation->paintFrame(p, 0, 0, canvas->width());
 	});
 	canvas->show();
